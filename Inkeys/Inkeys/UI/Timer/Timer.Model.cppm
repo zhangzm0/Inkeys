@@ -296,6 +296,9 @@ export namespace Inkeys::UI::Timer
 				if (nowSeconds - ringStartedSeconds_ >= RingDegradeSeconds)
 				{
 					state_ = RunState::Finished;
+					// 面板关着的那阵子没人 Tick：待发响铃要是还挂着，这一帧会为一个已经
+					// 结束了的倒计时补一声响、再把卡片叫出来。降级就该把它丢掉。
+					ringPending_ = false;
 					result.ringDegraded = true;
 				}
 			}
