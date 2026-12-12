@@ -1249,6 +1249,9 @@ namespace Inkeys::UI::Timer::Panel
 			window->lastNow = NowSeconds();
 			g_windowHandle = hwnd;
 			g_open = true;
+			// 窗一出来就算启动完了：这个标记只挡"启动中的第二下 Open"，不能陪整条线程活到
+			// 关闭——那样 Close() 的等待循环每次都白等满 2 秒，宿主界面上看着像卡死。
+			g_starting = false;
 			// 先算好区域再露面：这么大一扇窗在设区域之前会把整块屏的点击全吃掉。
 			window->SyncWindow();
 			window->Render();
@@ -1284,7 +1287,7 @@ namespace Inkeys::UI::Timer::Panel
 			return 0;
 		}
 
-		// 线程入口：启动标记统一在这里收，别散在四条 return 上——漏一条面板就再也开不了第二次。
+		// 线程入口：建窗前的四条失败返回都在 RunPanel 里，这里兜一次底，漏一条面板就再也开不了第二次。
 		DWORD WINAPI PanelThread(void*) noexcept
 		{
 			const DWORD code = RunPanel();
