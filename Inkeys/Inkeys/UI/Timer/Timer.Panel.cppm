@@ -1152,6 +1152,9 @@ namespace Inkeys::UI::Timer::Panel
 				window->app.showCard = false;
 				(void)window->app.model.Acknowledge(now);
 				window->app.SyncColumnsFromModel(true);
+				// 在全屏舞台上被叫停：确认要连舞台一起退，否则一拍按键只关掉响铃，人还堵在
+				// 一整块屏的空白舞台上，得再按一次 Esc 才出得来。
+				if (window->app.stage || window->app.stageWant) window->ExitStage(now);
 				window->EnsureTick(true);
 				InvalidateRect(hwnd, nullptr, FALSE);
 				return 0;
